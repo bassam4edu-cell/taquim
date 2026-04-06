@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, ShieldCheck, BookOpen, GraduationCap, School, TrendingUp, Target, Users, BarChart3, FileText, FileUp, Settings, User, CheckCircle2, Clock, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 const Index = () => {
   const [loading, setLoading] = React.useState(true);
