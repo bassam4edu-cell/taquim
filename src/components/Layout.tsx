@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, ShieldCheck, BookOpen, GraduationCap, School, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldCheck, BookOpen, GraduationCap, School, Menu, X, FileBarChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
@@ -10,6 +10,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const navItems = [
     { name: 'لوحة التحكم', path: '/', icon: LayoutDashboard },
     { name: 'إدارة الطلاب', path: '/students', icon: Users },
+    { name: 'التقارير', path: '/reports', icon: FileBarChart },
     { name: 'الإدارة المدرسية', path: '/area/1', icon: ShieldCheck },
     { name: 'التعليم والتعلم', path: '/area/2', icon: BookOpen },
     { name: 'نواتج التعلم', path: '/area/3', icon: GraduationCap },
@@ -51,7 +52,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 md:px-10">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 md:px-10 print:hidden">
           <button className="md:hidden" onClick={() => setIsMobileMenuOpen(true)}>
             <Menu size={24} />
           </button>
@@ -65,7 +66,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             </div>
           </div>
         </header>
-        <div className="p-6 md:p-10 overflow-y-auto">
+        <div className="p-6 md:p-10 overflow-y-auto print:p-0">
           {children}
         </div>
       </main>
