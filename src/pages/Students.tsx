@@ -3,10 +3,11 @@ import Layout from '@/components/Layout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, UserPlus, MoreVertical, Download, Loader2 } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/lib/supabase';
 import { showError } from '@/utils/toast';
+import AddStudentDialog from '@/components/AddStudentDialog';
 
 interface Student {
   national_id: string;
@@ -21,6 +22,7 @@ const Students = () => {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const fetchStudents = async () => {
     try {
@@ -59,7 +61,10 @@ const Students = () => {
             <Button variant="outline" className="rounded-xl gap-2" onClick={fetchStudents}>
               تحديث البيانات
             </Button>
-            <Button className="rounded-xl gap-2 shadow-lg shadow-primary/20">
+            <Button 
+              className="rounded-xl gap-2 shadow-lg shadow-primary/20"
+              onClick={() => setIsAddDialogOpen(true)}
+            >
               <UserPlus size={18} />
               إضافة طالب جديد
             </Button>
@@ -130,6 +135,12 @@ const Students = () => {
           )}
         </div>
       </div>
+
+      <AddStudentDialog 
+        isOpen={isAddDialogOpen} 
+        onClose={() => setIsAddDialogOpen(false)} 
+        onSuccess={fetchStudents}
+      />
     </Layout>
   );
 };
