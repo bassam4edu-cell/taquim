@@ -100,32 +100,32 @@ const AreaDetail = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'مكتمل': return <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none px-3 py-1 rounded-full flex items-center gap-1"><CheckCircle2 size={14} /> مكتمل</Badge>;
-      case 'قيد الإنجاز': return <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100 border-none px-3 py-1 rounded-full flex items-center gap-1"><Clock size={14} /> قيد الإنجاز</Badge>;
-      default: return <Badge className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-none px-3 py-1 rounded-full flex items-center gap-1"><Circle size={14} /> لم يبدأ</Badge>;
+      case 'مكتمل': return <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-md flex items-center gap-1.5"><CheckCircle2 size={14} /> مكتمل</Badge>;
+      case 'قيد الإنجاز': return <Badge className="bg-blue-50 text-blue-700 hover:bg-blue-50 border border-blue-100 px-3 py-1 rounded-md flex items-center gap-1.5"><Clock size={14} /> قيد الإنجاز</Badge>;
+      default: return <Badge className="bg-slate-50 text-slate-500 hover:bg-slate-50 border border-slate-200 px-3 py-1 rounded-md flex items-center gap-1.5"><Circle size={14} /> لم يبدأ</Badge>;
     }
   };
 
   return (
     <Layout>
       <div className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-500 mb-4">
+        <div className="flex items-center gap-2 text-slate-500 mb-4 text-sm">
           <Link to="/" className="hover:text-primary transition-colors">لوحة التحكم</Link>
-          <ChevronRight size={16} />
+          <ChevronRight size={14} />
           <span className="text-slate-900 font-semibold">{area.name}</span>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+        <div className="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
             <div>
-              <h2 className="text-3xl font-bold text-slate-900">{area.name}</h2>
-              <p className="text-slate-500 mt-2">إدارة المعايير والشواهد الحقيقية عبر Supabase.</p>
+              <h2 className="text-2xl font-bold text-slate-900">{area.name}</h2>
+              <p className="text-slate-500 mt-1 text-sm">إدارة المعايير والشواهد الحقيقية لملف الاعتماد.</p>
             </div>
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full md:w-80">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
               <Input 
                 placeholder="بحث في المعايير..." 
-                className="pr-10 rounded-xl border-slate-200"
+                className="pr-10 rounded-lg border-slate-200 focus:ring-primary/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -141,30 +141,33 @@ const AreaDetail = () => {
                 const driveLink = dbData.evidence?.find((e: any) => e.drive_link)?.drive_link;
 
                 return (
-                  <div key={standard.code} className="group p-6 rounded-2xl border border-slate-100 hover:border-primary/20 hover:bg-slate-50/50 transition-all">
+                  <div key={standard.code} className="group p-6 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/30 transition-all">
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                      <div className="flex-1 space-y-2">
+                      <div className="flex-1 space-y-3">
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">{standard.code}</span>
+                          <span className="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded border border-slate-200">{standard.code}</span>
                           {getStatusBadge(dbData.status || 'لم يبدأ')}
                         </div>
-                        <p className="text-slate-700 font-medium leading-relaxed">{standard.description}</p>
+                        <p className="text-slate-800 font-medium leading-relaxed text-[15px]">{standard.description}</p>
                         {driveLink && <DrivePreview link={driveLink} />}
                       </div>
                       
                       <div className="flex items-center gap-3 shrink-0">
                         <Button 
                           variant="outline" 
-                          className={cn("rounded-xl border-slate-200 gap-2", driveLink && "bg-green-50 text-green-700 border-green-200")}
+                          className={cn(
+                            "rounded-lg border-slate-200 gap-2 text-xs font-bold h-10", 
+                            driveLink && "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                          )}
                           onClick={() => { setSelectedStandard(standard.code); setIsDialogOpen(true); }}
                         >
-                          {driveLink ? <LinkIcon size={18} /> : <FileUp size={18} />}
+                          {driveLink ? <LinkIcon size={16} /> : <FileUp size={16} />}
                           <span>{driveLink ? 'تعديل الشاهد' : 'رفع الشواهد'}</span>
                         </Button>
                         <select 
                           value={dbData.status || 'لم يبدأ'}
                           onChange={(e) => updateStatus(standard.code, e.target.value)}
-                          className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium outline-none cursor-pointer"
+                          className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer hover:border-slate-300 transition-colors h-10"
                         >
                           <option value="لم يبدأ">لم يبدأ</option>
                           <option value="قيد الإنجاز">قيد الإنجاز</option>
@@ -175,7 +178,7 @@ const AreaDetail = () => {
                   </div>
                 );
               }) : (
-                <div className="text-center py-20 text-slate-400">لا توجد نتائج تطابق بحثك.</div>
+                <div className="text-center py-20 text-slate-400 text-sm">لا توجد نتائج تطابق بحثك.</div>
               )}
             </div>
           )}

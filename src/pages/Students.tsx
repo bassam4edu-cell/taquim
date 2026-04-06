@@ -58,7 +58,7 @@ const Students = () => {
       s.attendance_rate
     ]);
 
-    let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // إضافة BOM لدعم اللغة العربية في Excel
+    let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
     csvContent += headers.join(",") + "\n";
     rows.forEach(row => {
       csvContent += row.join(",") + "\n";
@@ -100,31 +100,31 @@ const Students = () => {
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900">إدارة بيانات الطلاب</h2>
-            <p className="text-slate-500 mt-2">متابعة التحصيل الدراسي والسلوك عبر رقم الهوية (PK).</p>
+            <h2 className="text-2xl font-bold text-slate-900">إدارة بيانات الطلاب</h2>
+            <p className="text-slate-500 mt-1 text-sm">متابعة التحصيل الدراسي والسلوك والمواظبة.</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="rounded-xl gap-2" onClick={exportToCSV}>
-              <Download size={18} />
-              تصدير CSV
+            <Button variant="outline" className="rounded-lg gap-2 text-xs font-bold h-10 border-slate-200" onClick={exportToCSV}>
+              <Download size={16} />
+              تصدير البيانات
             </Button>
             <Button 
-              className="rounded-xl gap-2 shadow-lg shadow-primary/20"
+              className="rounded-lg gap-2 text-xs font-bold h-10 bg-[#0F172A] hover:bg-[#1E293B]"
               onClick={() => setIsAddDialogOpen(true)}
             >
-              <UserPlus size={18} />
+              <UserPlus size={16} />
               إضافة طالب جديد
             </Button>
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="p-6 border-b border-slate-100">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="p-6 border-b border-slate-100 bg-slate-50/30">
             <div className="relative max-w-md">
-              <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
               <Input 
                 placeholder="البحث برقم الهوية أو الاسم..." 
-                className="pr-12 rounded-xl border-slate-200 focus:ring-primary/20"
+                className="pr-10 rounded-lg border-slate-200 focus:ring-primary/20"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -134,71 +134,73 @@ const Students = () => {
           {loading ? (
             <div className="p-20 flex flex-col items-center justify-center text-slate-400">
               <Loader2 className="animate-spin mb-4" size={40} />
-              <p>جاري تحميل بيانات الطلاب...</p>
+              <p className="text-sm">جاري تحميل بيانات الطلاب...</p>
             </div>
           ) : (
-            <Table>
-              <TableHeader className="bg-slate-50/50">
-                <TableRow>
-                  <TableHead className="text-right font-bold text-slate-700">رقم الهوية (PK)</TableHead>
-                  <TableHead className="text-right font-bold text-slate-700">اسم الطالب</TableHead>
-                  <TableHead className="text-right font-bold text-slate-700">المرحلة</TableHead>
-                  <TableHead className="text-right font-bold text-slate-700">التحصيل</TableHead>
-                  <TableHead className="text-right font-bold text-slate-700">السلوك</TableHead>
-                  <TableHead className="text-right font-bold text-slate-700">المواظبة</TableHead>
-                  <TableHead className="text-center font-bold text-slate-700">إجراءات</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.length > 0 ? filteredStudents.map((student) => (
-                  <TableRow key={student.national_id} className="hover:bg-slate-50/50 transition-colors">
-                    <TableCell className="font-mono font-bold text-primary">{student.national_id}</TableCell>
-                    <TableCell className="font-semibold text-slate-800">{student.full_name}</TableCell>
-                    <TableCell className="text-slate-600">{student.grade_level}</TableCell>
-                    <TableCell>
-                      <span className="font-bold text-green-600">{student.academic_score}%</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-50 border-none rounded-full px-3">
-                        {student.behavior_score}/100
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-slate-600">{student.attendance_rate}%</TableCell>
-                    <TableCell className="text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100">
-                            <MoreVertical size={18} />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl">
-                          <DropdownMenuItem 
-                            className="gap-2 text-right cursor-pointer"
-                            onClick={() => { setSelectedStudent(student); setIsEditDialogOpen(true); }}
-                          >
-                            <Edit2 size={14} />
-                            تعديل البيانات
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            className="gap-2 text-red-600 text-right cursor-pointer focus:text-red-600 focus:bg-red-50"
-                            onClick={() => handleDelete(student.national_id)}
-                          >
-                            <Trash2 size={14} />
-                            حذف الطالب
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                )) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-slate-50">
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10 text-slate-400">
-                      لا يوجد طلاب مسجلين حالياً.
-                    </TableCell>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">رقم الهوية</TableHead>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">اسم الطالب</TableHead>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">المرحلة</TableHead>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">التحصيل</TableHead>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">السلوك</TableHead>
+                    <TableHead className="text-right font-bold text-slate-700 text-xs uppercase tracking-wider py-4">المواظبة</TableHead>
+                    <TableHead className="text-center font-bold text-slate-700 text-xs uppercase tracking-wider py-4">إجراءات</TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.length > 0 ? filteredStudents.map((student) => (
+                    <TableRow key={student.national_id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-100">
+                      <TableCell className="font-mono font-bold text-primary text-sm">{student.national_id}</TableCell>
+                      <TableCell className="font-semibold text-slate-800 text-sm">{student.full_name}</TableCell>
+                      <TableCell className="text-slate-600 text-sm">{student.grade_level}</TableCell>
+                      <TableCell>
+                        <span className="font-bold text-emerald-600 text-sm">{student.academic_score}%</span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-50 border border-blue-100 rounded-md px-2 py-0.5 text-[11px] font-bold">
+                          {student.behavior_score}/100
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-slate-600 text-sm font-medium">{student.attendance_rate}%</TableCell>
+                      <TableCell className="text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="rounded-lg hover:bg-slate-100 h-8 w-8">
+                              <MoreVertical size={16} />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="rounded-lg border-slate-200 shadow-xl">
+                            <DropdownMenuItem 
+                              className="gap-2 text-right cursor-pointer text-xs font-bold py-2.5"
+                              onClick={() => { setSelectedStudent(student); setIsEditDialogOpen(true); }}
+                            >
+                              <Edit2 size={14} />
+                              تعديل البيانات
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              className="gap-2 text-red-600 text-right cursor-pointer focus:text-red-600 focus:bg-red-50 text-xs font-bold py-2.5"
+                              onClick={() => handleDelete(student.national_id)}
+                            >
+                              <Trash2 size={14} />
+                              حذف الطالب
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  )) : (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-16 text-slate-400 text-sm">
+                        لا يوجد طلاب مسجلين حالياً.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </div>
       </div>
