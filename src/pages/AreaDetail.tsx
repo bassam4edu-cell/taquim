@@ -4,7 +4,8 @@ import Layout from '@/components/Layout';
 import { AREAS } from '@/data/standards';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileUp, ChevronRight, CheckCircle2, Clock, Circle, Link as LinkIcon, Loader2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { FileUp, ChevronRight, CheckCircle2, Clock, Circle, Link as LinkIcon, Loader2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import EvidenceDialog from '@/components/EvidenceDialog';
 import DrivePreview from '@/components/DrivePreview';
@@ -18,8 +19,8 @@ const AreaDetail = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
   
-  // تخزين البيانات الحقيقية من قاعدة البيانات
   const [standardsData, setStandardsData] = useState<Record<string, any>>({});
 
   const fetchStandardsData = async () => {
@@ -53,6 +54,10 @@ const AreaDetail = () => {
 
   if (!area) return <div>المجال غير موجود</div>;
 
+  const filteredStandards = area.standards.filter(s => 
+    s.description.includes(searchTerm) || s.code.includes(searchTerm)
+  );
+
   const updateStatus = async (code: string, status: string) => {
     try {
       const { error } = await supabase
@@ -70,7 +75,6 @@ const AreaDetail = () => {
   const handleSaveEvidence = async (data: { type: 'file' | 'drive', value: string }) => {
     if (!selectedStandard) return;
     try {
-      // 1. التأكد من وجود المعيار في جدول standards
       const { data: std, error: stdErr } = await supabase
         .from('standards')
         .upsert({ code: selectedStandard, status: 'مكتمل' }, { onConflict: 'code' })
@@ -79,7 +83,6 @@ const AreaDetail = () => {
       
       if (stdErr) throw stdErr;
 
-      // 2. حفظ الشاهد
       const { error: evErr } = await supabase
         .from('evidence')
         .insert({
@@ -118,13 +121,22 @@ const AreaDetail = () => {
               <h2 className="text-3xl font-bold text-slate-900">{area.name}</h2>
               <p className="text-slate-500 mt-2">إدارة المعايير والشواهد الحقيقية عبر Supabase.</p>
             </div>
+            <div className="relative w-full md:w-72">
+              <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <Input 
+                placeholder="بحث في المعايير..." 
+                className="pr-10 rounded-xl border-slate-200"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
           </div>
 
           {loading ? (
             <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-primary" size={40} /></div>
           ) : (
             <div className="space-y-4">
-              {area.standards.map((standard) => {
+              {filteredStandards.length > 0 ? filteredStandards.map((standard) => {
                 const dbData = standardsData[standard.code] || {};
                 const driveLink = dbData.evidence?.find((e: any) => e.drive_link)?.drive_link;
 
@@ -162,7 +174,9 @@ const AreaDetail = () => {
                     </div>
                   </div>
                 );
-              })}
+              }) : (
+                <div className="text-center py-20 text-slate-400">لا توجد نتائج تطابق بحثك.</div>
+              )}
             </div>
           )}
         </div>

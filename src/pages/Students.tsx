@@ -3,11 +3,13 @@ import Layout from '@/components/Layout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, UserPlus, MoreVertical, Loader2 } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2, Edit2, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { supabase } from '@/lib/supabase';
-import { showError } from '@/utils/toast';
+import { showError, showSuccess } from '@/utils/toast';
 import AddStudentDialog from '@/components/AddStudentDialog';
+import EditStudentDialog from '@/components/EditStudentDialog';
 
 interface Student {
   national_id: string;
@@ -23,6 +25,8 @@ const Students = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
   const fetchStudents = async () => {
     try {
@@ -38,6 +42,19 @@ const Students = () => {
       showError('فشل في جلب بيانات الطلاب: ' + error.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('هل أنت متأكد من حذف هذا الطالب؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+    
+    try {
+      const { error } = await supabase.from('students').delete().eq('national_id', id);
+      if (error) throw error;
+      showSuccess('تم حذف الطالب بنجاح');
+      fetchStudents();
+    } catch (error: any) {
+      showError('فشل الحذف: ' + error.message);
     }
   };
 
@@ -118,9 +135,29 @@ const Students = () => {
                     </TableCell>
                     <TableCell className="text-slate-600">{student.attendance_rate}%</TableCell>
                     <TableCell className="text-center">
-                      <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100">
-                        <MoreVertical size={18} />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100">
+                            <MoreVertical size={18} />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="rounded-xl">
+                          <DropdownMenuItem 
+                            className="gap-2 text-right cursor-pointer"
+                            onClick={() => { setSelectedStudent(student); setIsEditDialogOpen(true); }}
+                          >
+                            <Edit2 size={14} />
+                            تعديل البيانات
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            className="gap-2 text-red-600 text-right cursor-pointer focus:text-red-600 focus:bg-red-50"
+                            onClick={() => handleDelete(student.national_id)}
+                          >
+                            <Trash2 size={14} />
+                            حذف الطالب
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 )) : (
@@ -140,6 +177,13 @@ const Students = () => {
         isOpen={isAddDialogOpen} 
         onClose={() => setIsAddDialogOpen(false)} 
         onSuccess={fetchStudents}
+      />
+
+      <EditStudentDialog 
+        isOpen={isEditDialogOpen}
+        onClose={() => { setIsEditDialogOpen(false); setSelectedStudent(null); }}
+        onSuccess={fetchStudents}
+        student={selectedStudent}
       />
     </Layout>
   );
