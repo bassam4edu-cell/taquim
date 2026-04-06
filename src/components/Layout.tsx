@@ -1,20 +1,30 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, ShieldCheck, BookOpen, 
   GraduationCap, School, Menu, X, FileBarChart, 
-  Settings, BarChart3, Bell, User, LogOut 
+  Settings, BarChart3, Bell, User, LogOut, FolderKanban
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/lib/supabase';
+import { showSuccess } from '@/utils/toast';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    showSuccess('تم تسجيل الخروج بنجاح');
+    navigate('/login');
+  };
 
   const navItems = [
     { name: 'لوحة التحكم', path: '/', icon: LayoutDashboard },
     { name: 'إدارة الطلاب', path: '/students', icon: Users },
     { name: 'تحليلات الأداء', path: '/analytics', icon: BarChart3 },
+    { name: 'مكتبة الشواهد', path: '/evidence-library', icon: FolderKanban },
     { name: 'التقارير والنتائج', path: '/reports', icon: FileBarChart },
     { group: 'مجالات التقويم' },
     { name: 'الإدارة المدرسية', path: '/area/1', icon: ShieldCheck },
@@ -69,7 +79,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
           ))}
           
           <div className="pt-10 mt-10 border-t border-white/5">
-            <button className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-red-400 transition-colors">
+            <button 
+              onClick={handleLogout}
+              className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-red-400 transition-colors"
+            >
               <LogOut size={18} />
               <span className="text-sm font-medium">تسجيل الخروج</span>
             </button>

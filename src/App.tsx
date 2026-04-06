@@ -10,6 +10,7 @@ import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
 import Login from "./pages/Login";
+import EvidenceLibrary from "./pages/EvidenceLibrary";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/area/:id" element={<AreaDetail />} />
           <Route path="/students" element={<Students />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/evidence-library" element={<EvidenceLibrary />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
