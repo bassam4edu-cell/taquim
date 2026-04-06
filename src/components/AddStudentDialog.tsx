@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/lib/supabase';
 import { showSuccess, showError } from '@/utils/toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, UserPlus } from 'lucide-react';
 
 interface AddStudentDialogProps {
   isOpen: boolean;
@@ -58,28 +58,37 @@ const AddStudentDialog = ({ isOpen, onClose, onSuccess }: AddStudentDialogProps)
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] rounded-3xl" dir="rtl">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-right">إضافة طالب جديد</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
+      <DialogContent className="sm:max-w-[550px] rounded-xl border-slate-200 shadow-2xl p-0 overflow-hidden" dir="rtl">
+        <div className="bg-slate-50 px-8 py-6 border-b border-slate-200">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg shadow-slate-900/20">
+              <UserPlus size={20} />
+            </div>
+            <div>
+              <DialogTitle className="text-lg font-bold text-slate-900">إضافة طالب جديد</DialogTitle>
+              <p className="text-[11px] text-slate-500 mt-0.5">أدخل البيانات الأساسية للطالب في السجل الأكاديمي.</p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+          <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label htmlFor="national_id" className="text-right block">رقم الهوية (PK)</Label>
+              <Label htmlFor="national_id" className="text-right block text-xs font-bold text-slate-700">رقم الهوية الوطنية</Label>
               <Input 
                 id="national_id" 
                 placeholder="1XXXXXXXXX" 
-                className="rounded-xl"
+                className="rounded-lg border-slate-200 h-11 text-sm font-mono"
                 value={formData.national_id}
                 onChange={(e) => setFormData({...formData, national_id: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="full_name" className="text-right block">الاسم الكامل</Label>
+              <Label htmlFor="full_name" className="text-right block text-xs font-bold text-slate-700">الاسم الكامل (ثلاثي)</Label>
               <Input 
                 id="full_name" 
-                placeholder="اسم الطالب الثلاثي" 
-                className="rounded-xl"
+                placeholder="أدخل اسم الطالب" 
+                className="rounded-lg border-slate-200 h-11 text-sm"
                 value={formData.full_name}
                 onChange={(e) => setFormData({...formData, full_name: e.target.value})}
               />
@@ -87,9 +96,9 @@ const AddStudentDialog = ({ isOpen, onClose, onSuccess }: AddStudentDialogProps)
           </div>
 
           <div className="space-y-2">
-            <Label className="text-right block">المرحلة الدراسية</Label>
+            <Label className="text-right block text-xs font-bold text-slate-700">المرحلة الدراسية</Label>
             <Select onValueChange={(v) => setFormData({...formData, grade_level: v})}>
-              <SelectTrigger className="rounded-xl">
+              <SelectTrigger className="rounded-lg border-slate-200 h-11 text-sm">
                 <SelectValue placeholder="اختر المرحلة" />
               </SelectTrigger>
               <SelectContent>
@@ -103,42 +112,43 @@ const AddStudentDialog = ({ isOpen, onClose, onSuccess }: AddStudentDialogProps)
             </Select>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
             <div className="space-y-2">
-              <Label className="text-right block">التحصيل (%)</Label>
+              <Label className="text-right block text-[11px] font-bold text-slate-500">التحصيل (%)</Label>
               <Input 
                 type="number" 
-                className="rounded-xl"
+                className="rounded-lg border-slate-200 h-10 text-sm text-center font-bold"
                 value={formData.academic_score}
                 onChange={(e) => setFormData({...formData, academic_score: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-right block">السلوك (100)</Label>
+              <Label className="text-right block text-[11px] font-bold text-slate-500">السلوك (100)</Label>
               <Input 
                 type="number" 
-                className="rounded-xl"
+                className="rounded-lg border-slate-200 h-10 text-sm text-center font-bold"
                 value={formData.behavior_score}
                 onChange={(e) => setFormData({...formData, behavior_score: e.target.value})}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-right block">المواظبة (%)</Label>
+              <Label className="text-right block text-[11px] font-bold text-slate-500">المواظبة (%)</Label>
               <Input 
                 type="number" 
-                className="rounded-xl"
+                className="rounded-lg border-slate-200 h-10 text-sm text-center font-bold"
                 value={formData.attendance_rate}
                 onChange={(e) => setFormData({...formData, attendance_rate: e.target.value})}
               />
             </div>
           </div>
 
-          <DialogFooter className="mt-6">
-            <Button type="submit" className="w-full rounded-xl" disabled={loading}>
-              {loading ? <Loader2 className="animate-spin ml-2" size={18} /> : null}
+          <div className="flex gap-3 pt-4">
+            <Button type="submit" className="flex-1 bg-[#0F172A] hover:bg-[#1E293B] rounded-lg h-11 text-xs font-bold" disabled={loading}>
+              {loading ? <Loader2 className="animate-spin ml-2" size={16} /> : null}
               حفظ بيانات الطالب
             </Button>
-          </DialogFooter>
+            <Button type="button" variant="outline" className="rounded-lg h-11 text-xs font-bold border-slate-200" onClick={onClose}>إلغاء</Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
