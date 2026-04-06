@@ -1,1 +1,1 @@
-import { Badge } from '@/components/ui/badge';
+import Index from './Index';
