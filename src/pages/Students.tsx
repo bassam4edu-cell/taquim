@@ -3,7 +3,7 @@ import Layout from '@/components/Layout';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, UserPlus, MoreVertical, Loader2, Edit2, Trash2 } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2, Edit2, Trash2, Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { supabase } from '@/lib/supabase';
@@ -45,6 +45,35 @@ const Students = () => {
     }
   };
 
+  const exportToCSV = () => {
+    if (students.length === 0) return;
+    
+    const headers = ["رقم الهوية", "الاسم الكامل", "المرحلة", "التحصيل", "السلوك", "المواظبة"];
+    const rows = students.map(s => [
+      s.national_id,
+      s.full_name,
+      s.grade_level,
+      s.academic_score,
+      s.behavior_score,
+      s.attendance_rate
+    ]);
+
+    let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // إضافة BOM لدعم اللغة العربية في Excel
+    csvContent += headers.join(",") + "\n";
+    rows.forEach(row => {
+      csvContent += row.join(",") + "\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "قائمة_الطلاب.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showSuccess('تم تصدير الملف بنجاح');
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm('هل أنت متأكد من حذف هذا الطالب؟ لا يمكن التراجع عن هذا الإجراء.')) return;
     
@@ -75,8 +104,9 @@ const Students = () => {
             <p className="text-slate-500 mt-2">متابعة التحصيل الدراسي والسلوك عبر رقم الهوية (PK).</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" className="rounded-xl gap-2" onClick={fetchStudents}>
-              تحديث البيانات
+            <Button variant="outline" className="rounded-xl gap-2" onClick={exportToCSV}>
+              <Download size={18} />
+              تصدير CSV
             </Button>
             <Button 
               className="rounded-xl gap-2 shadow-lg shadow-primary/20"
