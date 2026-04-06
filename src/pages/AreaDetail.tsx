@@ -4,13 +4,20 @@ import Layout from '@/components/Layout';
 import { AREAS } from '@/data/standards';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { FileUp, ChevronRight, CheckCircle2, Clock, Circle } from 'lucide-react';
+import { FileUp, ChevronRight, CheckCircle2, Clock, Circle, Link as LinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { showSuccess } from '@/utils/toast';
+import EvidenceDialog from '@/components/EvidenceDialog';
+import DrivePreview from '@/components/DrivePreview';
 
 const AreaDetail = () => {
   const { id } = useParams();
   const area = AREAS.find(a => a.id === id);
+  
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [selectedStandard, setSelectedStandard] = React.useState<string | null>(null);
+  
+  // محاكاة تخزين الروابط (في الواقع ستأتي من قاعدة البيانات)
+  const [evidenceLinks, setEvidenceLinks] = React.useState<Record<string, string>>({});
 
   if (!area) return <div>المجال غير موجود</div>;
 
@@ -22,8 +29,15 @@ const AreaDetail = () => {
     }
   };
 
-  const handleUpload = (code: string) => {
-    showSuccess(`تم فتح نافذة رفع الشواهد للمعيار ${code}`);
+  const handleOpenUpload = (code: string) => {
+    setSelectedStandard(code);
+    setIsDialogOpen(true);
+  };
+
+  const handleSaveEvidence = (data: { type: 'file' | 'drive', value: string }) => {
+    if (data.type === 'drive' && selectedStandard) {
+      setEvidenceLinks(prev => ({ ...prev, [selectedStandard]: data.value }));
+    }
   };
 
   return (
@@ -59,27 +73,35 @@ const AreaDetail = () => {
                 key={standard.code}
                 className="group p-6 rounded-2xl border border-slate-100 hover:border-primary/20 hover:bg-slate-50/50 transition-all"
               >
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">
                         {standard.code}
                       </span>
-                      {getStatusBadge(Math.random() > 0.5 ? 'مكتمل' : 'لم يبدأ')}
+                      {getStatusBadge(evidenceLinks[standard.code] ? 'مكتمل' : 'لم يبدأ')}
                     </div>
                     <p className="text-slate-700 font-medium leading-relaxed">
                       {standard.description}
                     </p>
+                    
+                    {/* مكون المعاينة في حال وجود رابط Drive */}
+                    {evidenceLinks[standard.code] && (
+                      <DrivePreview link={evidenceLinks[standard.code]} />
+                    )}
                   </div>
                   
                   <div className="flex items-center gap-3 shrink-0">
                     <Button 
                       variant="outline" 
-                      className="rounded-xl border-slate-200 hover:bg-primary hover:text-white hover:border-primary transition-all gap-2"
-                      onClick={() => handleUpload(standard.code)}
+                      className={cn(
+                        "rounded-xl border-slate-200 transition-all gap-2",
+                        evidenceLinks[standard.code] ? "bg-green-50 text-green-700 border-green-200" : "hover:bg-primary hover:text-white hover:border-primary"
+                      )}
+                      onClick={() => handleOpenUpload(standard.code)}
                     >
-                      <FileUp size={18} />
-                      <span>رفع الشواهد</span>
+                      {evidenceLinks[standard.code] ? <LinkIcon size={18} /> : <FileUp size={18} />}
+                      <span>{evidenceLinks[standard.code] ? 'تعديل الشاهد' : 'رفع الشواهد'}</span>
                     </Button>
                     <select className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer">
                       <option>لم يبدأ</option>
@@ -93,6 +115,13 @@ const AreaDetail = () => {
           </div>
         </div>
       </div>
+
+      <EvidenceDialog 
+        isOpen={isDialogOpen}
+        onClose={() => setIsDialogOpen(false)}
+        standardCode={selectedStandard || ''}
+        onSave={handleSaveEvidence}
+      />
     </Layout>
   );
 };
