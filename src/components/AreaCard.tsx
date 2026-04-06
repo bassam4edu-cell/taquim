@@ -24,32 +24,35 @@ const AreaCard = ({ id, name, icon, color, progress, standardsCount }: AreaCardP
   const IconComponent = icons[icon as keyof typeof icons];
 
   return (
-    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow group">
-      <div className="flex items-start justify-between mb-6">
-        <div className={cn("p-4 rounded-2xl text-white shadow-lg", color)}>
-          <IconComponent size={28} />
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full">
+      <div className="p-6 flex-1">
+        <div className="flex items-center justify-between mb-6">
+          <div className={cn("w-12 h-12 rounded-lg flex items-center justify-center text-white", color)}>
+            <IconComponent size={24} />
+          </div>
+          <div className="text-left">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">المعايير</span>
+            <p className="text-sm font-bold text-slate-700">{standardsCount}</p>
+          </div>
         </div>
-        <span className="text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1 rounded-full">
-          {standardsCount} معيار
-        </span>
-      </div>
-      
-      <h3 className="text-lg font-bold text-slate-800 mb-2">{name}</h3>
-      
-      <div className="space-y-3">
-        <div className="flex justify-between text-sm">
-          <span className="text-slate-500">نسبة الإنجاز</span>
-          <span className="font-bold text-primary">{progress}%</span>
+        
+        <h3 className="text-base font-bold text-slate-900 mb-4">{name}</h3>
+        
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-medium text-slate-500">نسبة الإنجاز</span>
+            <span className="text-xs font-bold text-[#059669]">{progress}%</span>
+          </div>
+          <Progress value={progress} className="h-1.5 bg-slate-100" />
         </div>
-        <Progress value={progress} className="h-2" />
       </div>
 
       <Link 
         to={`/area/${id}`}
-        className="mt-6 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-slate-50 text-slate-600 font-semibold hover:bg-primary hover:text-white transition-colors group-hover:bg-primary group-hover:text-white"
+        className="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-[#059669] transition-colors rounded-b-xl"
       >
-        <span>عرض التفاصيل</span>
-        <ArrowLeft size={16} />
+        <span>عرض تفاصيل المجال</span>
+        <ArrowLeft size={14} />
       </Link>
     </div>
   );
