@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { AREAS } from '@/data/standards';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
