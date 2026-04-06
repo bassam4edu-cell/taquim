@@ -3,7 +3,7 @@ import Layout from '@/components/Layout';
 import { AREAS } from '@/data/standards';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, ShieldCheck, BookOpen, GraduationCap, School, TrendingUp, Target, Users, BarChart3 } from 'lucide-react';
+import { ArrowRight, ShieldCheck, BookOpen, GraduationCap, School, TrendingUp, Target, Users, BarChart3, FileText, FileUp, Settings, User, CheckCircle2, Clock, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
