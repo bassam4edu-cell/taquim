@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import AreaDetail from "./pages/AreaDetail";
 import Students from "./pages/Students";
 import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/area/:id" element={<AreaDetail />} />
           <Route path="/students" element={<Students />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

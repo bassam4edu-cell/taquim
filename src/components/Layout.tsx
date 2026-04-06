@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, ShieldCheck, BookOpen, GraduationCap, School, Menu, X, FileBarChart } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldCheck, BookOpen, GraduationCap, School, Menu, X, FileBarChart, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
@@ -15,6 +15,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     { name: 'التعليم والتعلم', path: '/area/2', icon: BookOpen },
     { name: 'نواتج التعلم', path: '/area/3', icon: GraduationCap },
     { name: 'البيئة المدرسية', path: '/area/4', icon: School },
+    { name: 'الإعدادات', path: '/settings', icon: Settings },
   ];
 
   return (
