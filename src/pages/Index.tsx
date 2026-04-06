@@ -3,7 +3,7 @@ import Layout from '@/components/Layout';
 import AreaCard from '@/components/AreaCard';
 import { AREAS } from '@/data/standards';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileCheck, Clock, AlertCircle, Loader2, BarChart3, TrendingUp, CheckCircle2 } from 'lucide-react';
+import { FileCheck, Clock, AlertCircle, Loader2, BarChart3, TrendingUp, CheckCircle2, Calendar, ArrowUpRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
@@ -26,9 +26,9 @@ const Index = () => {
       if (error) throw error;
 
       const statusMap = (data || []).reduce((acc, item) => {
-        acc[item.code] = item.status;
+        acc[item.code] = item;
         return acc;
-      }, {} as Record<string, string>);
+      }, {} as Record<string, any>);
 
       let completed = 0;
       let inProgress = 0;
@@ -40,7 +40,7 @@ const Index = () => {
       AREAS.forEach(area => {
         let areaCompleted = 0;
         area.standards.forEach(std => {
-          const status = statusMap[std.code];
+          const status = statusMap[std.code]?.status;
           if (status === 'مكتمل') {
             completed++;
             areaCompleted++;
@@ -82,6 +82,12 @@ const Index = () => {
     { label: 'المعايير المكتملة', value: stats.completed, icon: CheckCircle2, color: 'text-emerald-600', border: 'border-emerald-100' },
     { label: 'قيد الإنجاز', value: stats.inProgress, icon: Clock, color: 'text-blue-600', border: 'border-blue-100' },
     { label: 'لم تبدأ بعد', value: stats.notStarted, icon: AlertCircle, color: 'text-amber-600', border: 'border-amber-100' },
+  ];
+
+  const recentActivities = [
+    { user: 'أ. محمد العتيبي', action: 'رفع شاهد جديد', target: 'المعيار 1-1-1-1', time: 'منذ ساعتين', type: 'upload' },
+    { user: 'النظام', action: 'تحديث تلقائي', target: 'نتائج الطلاب', time: 'منذ 5 ساعات', type: 'system' },
+    { user: 'أ. سارة خالد', action: 'تعديل حالة', target: 'المعيار 2-1-1-3', time: 'أمس', type: 'edit' },
   ];
 
   return (
@@ -177,6 +183,76 @@ const Index = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-[10px] font-bold text-slate-500 uppercase">المجال الرائد</span>
                   <span className="text-xs font-bold text-emerald-400">الإدارة المدرسية</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Bottom Grid: Activities & Deadlines */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Recent Activity */}
+          <Card className="border-slate-200 shadow-sm rounded-xl overflow-hidden">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4 flex flex-row items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Clock className="text-slate-600" size={18} />
+                <CardTitle className="text-sm font-bold">آخر النشاطات</CardTitle>
+              </div>
+              <button className="text-[10px] font-bold text-emerald-600 hover:underline">عرض السجل الكامل</button>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-slate-100">
+                {recentActivities.map((act, i) => (
+                  <div key={i} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className={cn(
+                        "w-8 h-8 rounded-lg flex items-center justify-center",
+                        act.type === 'upload' ? "bg-emerald-50 text-emerald-600" : 
+                        act.type === 'edit' ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-600"
+                      )}>
+                        <ArrowUpRight size={14} />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-slate-800">{act.user} <span className="font-normal text-slate-500">{act.action}</span></p>
+                        <p className="text-[10px] text-slate-400 mt-0.5">{act.target}</p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-medium text-slate-400">{act.time}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Upcoming Deadlines */}
+          <Card className="border-slate-200 shadow-sm rounded-xl overflow-hidden">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
+              <div className="flex items-center gap-2">
+                <Calendar className="text-slate-600" size={18} />
+                <CardTitle className="text-sm font-bold">المواعيد النهائية القادمة</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-4 p-3 bg-amber-50 rounded-lg border border-amber-100">
+                  <div className="w-10 h-10 bg-white rounded-lg flex flex-col items-center justify-center border border-amber-200 shrink-0">
+                    <span className="text-[10px] font-bold text-amber-600 leading-none">MAY</span>
+                    <span className="text-sm font-black text-slate-800 leading-none mt-1">15</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-slate-800">تسليم شواهد البيئة المدرسية</p>
+                    <p className="text-[10px] text-amber-700 mt-0.5">متبقي 3 أيام فقط</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                  <div className="w-10 h-10 bg-white rounded-lg flex flex-col items-center justify-center border border-slate-200 shrink-0">
+                    <span className="text-[10px] font-bold text-slate-400 leading-none">JUN</span>
+                    <span className="text-sm font-black text-slate-800 leading-none mt-1">02</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-bold text-slate-800">زيارة المقيم الخارجي</p>
+                    <p className="text-[10px] text-slate-500 mt-0.5">الموعد المبدئي للزيارة الميدانية</p>
+                  </div>
                 </div>
               </div>
             </CardContent>

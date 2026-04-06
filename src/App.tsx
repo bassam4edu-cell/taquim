@@ -9,6 +9,7 @@ import Students from "./pages/Students";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
+import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ const App = () => (
       <Sonner position="top-center" />
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<Login />} />
           <Route path="/" element={<Index />} />
           <Route path="/area/:id" element={<AreaDetail />} />
           <Route path="/students" element={<Students />} />
